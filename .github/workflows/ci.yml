@@ -1,0 +1,25 @@
+name: Synthetic checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: public-pilot-check
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check synthetic Python syntax
+        run: python3 -I -m compileall -q .
+      - name: Controlled negative test and observation window
+        if: github.event_name == 'pull_request'
+        run: |
+          sleep 35
+          test ! -f negative.py
